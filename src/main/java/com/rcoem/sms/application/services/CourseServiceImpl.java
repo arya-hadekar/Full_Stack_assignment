@@ -1,0 +1,56 @@
+package com.rcoem.sms.application.services;
+
+import com.rcoem.sms.application.dto.CourseDetails;
+import com.rcoem.sms.application.mapper.CourseMapper;
+import com.rcoem.sms.domain.entities.CourseInfo;
+import com.rcoem.sms.domain.repositories.CourseRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class CourseServiceImpl implements CourseService {
+    @Autowired
+    CourseRepository courseRepository;
+
+    @Autowired
+    CourseMapper courseMapper;
+
+    @Override
+    public List<CourseDetails> getAllCourses() {
+        return courseRepository.findAll()
+                .stream()
+                .map(courseMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public CourseDetails createCourse(CourseDetails courseDetails) {
+        String uid = "COURSE" + UUID.randomUUID();
+        courseDetails.setId(uid);
+        CourseInfo saved = courseRepository.save(courseMapper.toEntity(courseDetails));
+        return courseMapper.toDto(saved);
+    }
+
+    @Override
+    public CourseDetails getCourseById(String id) {
+        Optional<CourseInfo> courseInfo = courseRepository.findById(id);
+        return courseInfo.map(courseMapper::toDto).orElse(null);
+    }
+
+    @Override
+    public CourseDetails updateCourseById(CourseDetails courseDetails) {
+        CourseInfo saved = courseRepository.save(courseMapper.toEntity(courseDetails));
+        return courseMapper.toDto(saved);
+    }
+
+    @Override
+    public void deleteCourseById(String id) {
+        courseRepository.deleteById(id);
+    }
+
+}
+
